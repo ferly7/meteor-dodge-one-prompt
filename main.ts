@@ -1,3 +1,12 @@
+// Catatan dari saya yang menulis entri ini:
+// Entri ini dibuat untuk bounty video make.fun bertema "The agent builds a game from one prompt".
+// Dari satu prompt, saya membangun Meteor Dodge, sebuah game menghindari meteor, lalu merekam
+// permainannya menjadi video pendek dan mengunggahnya sebagai postingan di X.
+// Tugas program kecil ini sederhana saja: menyerahkan berkas POST.json — yang berisi alamat
+// postingan X tersebut — ke gate penilai, supaya postingan itu bisa ditemukan dan diperiksa.
+// Setelah penyerahan berhasil, program membaca ulang salinannya sekadar untuk memastikan
+// alamat postingan yang tercatat memang terbaca dengan benar.
+//
 // A working entry for a make.fun video-on-X bounty (Node 22, standard library only): it copies POST.json from the
 // repository root to /output/POST.json, where the gate reads it. That is all the program has to do. The entry is the
 // post itself: your agent makes a short video on the subject this bounty's rules name, ending with make.fun's referral
@@ -11,7 +20,7 @@
 // Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -23,4 +32,15 @@ try {
 } catch (err) {
   console.error(`POST.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
   process.exit(1);
+}
+
+// Pemeriksaan penutup ala saya: buka lagi salinan yang baru saja ditulis di direktori output,
+// uraikan isinya, lalu catat alamat postingan X yang tercantum di dalamnya. Langkah ini murni
+// laporan untuk log — kalau penguraian gagal, cukup beri peringatan dan biarkan program selesai
+// seperti biasa, karena salinan POST.json-nya sendiri sudah terkirim.
+try {
+  const salinan = JSON.parse(readFileSync(join(OUTPUT_DIR, 'POST.json'), 'utf8')) as { url?: string };
+  console.log(`POST.json terserahkan; postingan yang tercatat: ${salinan.url ?? '(tanpa alamat)'}`);
+} catch (err) {
+  console.warn(`Salinan POST.json tidak dapat dibaca ulang: ${(err as Error).message}`);
 }
